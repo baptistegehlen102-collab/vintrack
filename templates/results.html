@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats pour "{{ query }}"{% endblock %}
+
+{% block content %}
+<!-- En-tête des résultats -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-1">
+            Résultats pour <span class="text-primary">"{{ query }}"</span>
+        </h2>
+        {% if stats %}
+        <p class="text-muted">{{ stats.count }} articles trouvés</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form action="{{ url_for('search') }}" method="GET" class="row g-3 align-items-end">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <div class="col-md-3">
+                        <label class="form-label">Recherche</label>
+                        <input type="text" class="form-control" name="q" value="{{ query }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Prix min</label>
+                        <input type="number" class="form-control" name="price_from"
+                               value="{{ request.args.get('price_from', '') }}" min="0" step="1" placeholder="0">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Prix max</label>
+                        <input type="number" class="form-control" name="price_to"
+                               value="{{ request.args.get('price_to', '') }}" min="0" step="1" placeholder="500">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Trier par</label>
+                        <select class="form-select" name="order">
+                            <option value="relevance" {% if order == 'relevance' %}selected{% endif %}>Pertinence</option>
+                            <option value="newest" {% if order == 'newest' %}selected{% endif %}>Plus récent</option>
+                            <option value="price_low_to_high" {% if order == 'price_low_to_high' %}selected{% endif %}>Prix croissant</option>
+                            <option value="price_high_to_low" {% if order == 'price_high_to_low' %}selected{% endif %}>Prix décroissant</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel me-1"></i>Filtrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not items %}
+<div class="row">
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-emoji-frown display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">Aucun résultat trouvé</h4>
+        <p class="text-muted">Essayez avec d'autres mots-clés ou modifiez les filtres.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary mt-2">Nouvelle recherche</a>
+    </div>
+</div>
+{% else %}
+
+<!-- Statistiques -->
+{% if stats %}
+<div class="row mb-4 g-3">
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-cash-coin text-success fs-4"></i>
+                <h6 class="text-muted mt-2 mb-1">Prix moyen</h6>
+                <h3 class="mb-0">{{ stats.avg_price }}€</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-diamond text-info fs-4"></i>
+                <h6 class="text-muted mt-2 mb-1">Prix médian</h6>
+                <h3 class="mb-0">{{ stats.median_price }}€</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-arrow-down-circle text-primary fs-4"></i>
+                <h6 class="text-muted mt-2 mb-1">Prix min</h6>
+                <h3 class="mb-0">{{ stats.min_price }}€</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center shadow-sm h-100">
+            <div class="card-body">
+                <i class="bi bi-arrow-up-circle text-danger fs-4"></i>
+                <h6 class="text-muted mt-2 mb-1">Prix max</h6>
+                <h3 class="mb-0">{{ stats.max_price }}€</h3>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Graphiques -->
+{% if stats and stats.distribution %}
+<div class="row mb-4 g-4">
+    <!-- Graphique distribution des prix -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Distribution des prix</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="priceChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Graphique répartition par marque -->
+    {% if stats.brands %}
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Top marques</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="brandChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Répartition par taille -->
+{% if stats.sizes %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-rulers me-2"></i>Répartition par taille</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="sizeChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- Grille des articles -->
+<div class="row g-3">
+    {% for item in items %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm article-card">
+            {% if item.photo %}
+            <img src="{{ item.photo }}" class="card-img-top" alt="{{ item.title }}" loading="lazy"
+                 style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="bi bi-image text-muted fs-1"></i>
+            </div>
+            {% endif %}
+            <div class="card-body p-3">
+                <h6 class="card-title text-truncate mb-1" title="{{ item.title }}">{{ item.title }}</h6>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-primary fs-5">{{ item.price }}€</span>
+                    {% if item.brand %}
+                    <span class="badge bg-secondary">{{ item.brand }}</span>
+                    {% endif %}
+                </div>
+                {% if item.size %}
+                <span class="badge bg-light text-dark border">{{ item.size }}</span>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-top-0 p-3 pt-0">
+                <a href="{{ item.url }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Voir sur Vinted
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Graphique distribution des prix
+{% if stats and stats.distribution %}
+const distLabels = [{% for d in stats.distribution %}'{{ d.label }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+const distData = [{% for d in stats.distribution %}{{ d.count }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+new Chart(document.getElementById('priceChart'), {
+    type: 'bar',
+    data: {
+        labels: distLabels,
+        datasets: [{
+            label: 'Nombre d\'articles',
+            data: distData,
+            backgroundColor: 'rgba(13, 110, 253, 0.7)',
+            borderColor: 'rgba(13, 110, 253, 1)',
+            borderWidth: 1,
+            borderRadius: 4,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: function(ctx) {
+                        return ctx.parsed.y + ' articles';
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 },
+                title: { display: true, text: 'Nombre d\'articles' }
+            },
+            x: {
+                title: { display: true, text: 'Tranche de prix' }
+            }
+        }
+    }
+});
+{% endif %}
+
+// Graphique répartition par marque
+{% if stats and stats.brands %}
+const brandLabels = [{% for brand, count in stats.brands.items() %}'{{ brand }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+const brandData = [{% for brand, count in stats.brands.items() %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+const brandColors = [
+    'rgba(13, 110, 253, 0.8)',
+    'rgba(25, 135, 84, 0.8)',
+    'rgba(255, 193, 7, 0.8)',
+    'rgba(220, 53, 69, 0.8)',
+    'rgba(108, 117, 125, 0.8)',
+    'rgba(111, 66, 193, 0.8)',
+    'rgba(253, 126, 20, 0.8)',
+    'rgba(32, 201, 151, 0.8)',
+    'rgba(214, 51, 132, 0.8)',
+    'rgba(13, 202, 240, 0.8)',
+];
+
+new Chart(document.getElementById('brandChart'), {
+    type: 'doughnut',
+    data: {
+        labels: brandLabels,
+        datasets: [{
+            data: brandData,
+            backgroundColor: brandColors.slice(0, brandLabels.length),
+            borderWidth: 2,
+            borderColor: '#fff',
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, padding: 8, font: { size: 11 } }
+            }
+        }
+    }
+});
+{% endif %}
+
+// Graphique répartition par taille
+{% if stats and stats.sizes %}
+const sizeLabels = [{% for size, count in stats.sizes.items() %}'{{ size }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+const sizeData = [{% for size, count in stats.sizes.items() %}{{ count }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+new Chart(document.getElementById('sizeChart'), {
+    type: 'bar',
+    data: {
+        labels: sizeLabels,
+        datasets: [{
+            label: 'Nombre d\'articles',
+            data: sizeData,
+            backgroundColor: 'rgba(25, 135, 84, 0.7)',
+            borderColor: 'rgba(25, 135, 84, 1)',
+            borderWidth: 1,
+            borderRadius: 4,
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+        },
+        scales: {
+            x: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 },
+                title: { display: true, text: 'Nombre d\'articles' }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

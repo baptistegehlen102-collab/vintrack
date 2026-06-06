@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<!-- Section héro -->
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-8 col-md-10 text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="bi bi-graph-up-arrow text-primary me-2"></i>Vintrack
+        </h1>
+        <p class="lead text-muted mb-5">
+            Analysez les prix et tendances du marché Vinted en un instant.
+            Recherchez un article et découvrez les statistiques de prix.
+        </p>
+
+        <!-- Grande barre de recherche -->
+        <form action="{{ url_for('search') }}" method="GET">
+            <div class="input-group input-group-lg mb-4 shadow-sm">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 ps-0"
+                       name="q" placeholder="Ex: nike air max, levi's 501, zara..."
+                       autofocus required>
+                <button class="btn btn-primary px-4" type="submit">
+                    Analyser
+                </button>
+            </div>
+        </form>
+
+        <!-- Recherches populaires -->
+        <div class="mt-5">
+            <p class="text-muted mb-3">Recherches populaires :</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="{{ url_for('search', q='nike air max') }}" class="btn btn-outline-secondary btn-sm">Nike Air Max</a>
+                <a href="{{ url_for('search', q='levi\'s 501') }}" class="btn btn-outline-secondary btn-sm">Levi's 501</a>
+                <a href="{{ url_for('search', q='north face') }}" class="btn btn-outline-secondary btn-sm">North Face</a>
+                <a href="{{ url_for('search', q='new balance') }}" class="btn btn-outline-secondary btn-sm">New Balance</a>
+                <a href="{{ url_for('search', q='dr martens') }}" class="btn btn-outline-secondary btn-sm">Dr Martens</a>
+                <a href="{{ url_for('search', q='ralph lauren') }}" class="btn btn-outline-secondary btn-sm">Ralph Lauren</a>
+                <a href="{{ url_for('search', q='adidas originals') }}" class="btn btn-outline-secondary btn-sm">Adidas Originals</a>
+                <a href="{{ url_for('search', q='converse') }}" class="btn btn-outline-secondary btn-sm">Converse</a>
+            </div>
+        </div>
+
+        <!-- Explication -->
+        <div class="row mt-5 g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-search-heart fs-1 text-primary mb-3 d-block"></i>
+                        <h5 class="card-title">Recherchez</h5>
+                        <p class="card-text text-muted">Tapez le nom d'un article et Vintrack interroge Vinted pour vous.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-bar-chart-fill fs-1 text-primary mb-3 d-block"></i>
+                        <h5 class="card-title">Analysez</h5>
+                        <p class="card-text text-muted">Obtenez le prix moyen, médian, min, max et la distribution des prix.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-pie-chart-fill fs-1 text-primary mb-3 d-block"></i>
+                        <h5 class="card-title">Comparez</h5>
+                        <p class="card-text text-muted">Visualisez les tendances par marque, taille et tranche de prix.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+/* ============================================
+   Vintrack - Feuille de style personnalisée
+   ============================================ */
+
+/* --- Variables de thème --- */
+:root {
+    --vintrack-primary: #0d6efd;
+    --vintrack-dark: #212529;
+    --vintrack-light: #f8f9fa;
+}
+
+/* --- Corps de page --- */
+body {
+    background-color: var(--vintrack-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* --- Navbar --- */
+.navbar-brand {
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+}
+
+.navbar .form-control {
+    min-width: 200px;
+}
+
+/* --- Barre de recherche (page d'accueil) --- */
+.input-group-lg .form-control {
+    font-size: 1.1rem;
+}
+
+.input-group-lg .form-control::placeholder {
+    color: #adb5bd;
+}
+
+/* --- Cartes statistiques --- */
+.card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+/* --- Carte article --- */
+.article-card {
+    overflow: hidden;
+}
+
+.article-card .card-img-top {
+    transition: transform 0.3s ease;
+}
+
+.article-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.article-card .card-body {
+    overflow: hidden;
+}
+
+/* --- Boutons de recherches populaires --- */
+.btn-outline-secondary:hover {
+    background-color: var(--vintrack-primary);
+    border-color: var(--vintrack-primary);
+    color: #fff;
+}
+
+/* --- Cards explicatives (accueil) --- */
+.card-body .bi {
+    transition: transform 0.3s ease;
+}
+
+.card:hover .bi {
+    transform: scale(1.15);
+}
+
+/* --- Responsive : grilles plus compactes sur mobile --- */
+@media (max-width: 576px) {
+    .col-6 .card-body {
+        padding: 0.75rem;
+    }
+
+    .col-6 .card-title {
+        font-size: 0.85rem;
+    }
+
+    .col-6 .fs-5 {
+        font-size: 1rem !important;
+    }
+}
+
+/* --- Animation de chargement (pour plus tard) --- */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* --- Footer --- */
+footer {
+    margin-top: auto;
+}

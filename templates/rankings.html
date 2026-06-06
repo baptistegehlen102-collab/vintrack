@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Classements{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Classements des articles populaires</h2>
+
+<!-- ===== FORMULAIRE DE FILTRE PAR CATÉGORIE ===== -->
+<form action="/rankings" method="GET" class="row g-2 mb-4">
+    <div class="col-auto">
+        <input type="text" name="category" class="form-control" placeholder="Filtrer par catégorie (ex: chaussures)" value="{{ category }}">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Filtrer</button>
+        <a href="/rankings" class="btn btn-outline-secondary">Réinitialiser</a>
+    </div>
+</form>
+
+<!-- ===== MESSAGE D'ERREUR ===== -->
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% endif %}
+
+<!-- ===== LISTE DES ARTICLES ===== -->
+{% if items %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Photo</th>
+                <th>Titre</th>
+                <th>Prix</th>
+                <th>Lien</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    {% if item.get("photo") %}
+                    <img src="{{ item.get('photo') }}" alt="Photo" style="width:50px; height:50px; object-fit:cover; border-radius:5px;">
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.get("title", "Sans titre") }}</td>
+                <td class="fw-bold">{{ item.get("price", "?") }} €</td>
+                <td>
+                    {% if item.get("url") %}
+                    <a href="{{ item.get('url') }}" target="_blank" class="btn btn-sm btn-outline-primary">Voir</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Aucun article à afficher. Tape une catégorie ci-dessus pour filtrer.</p>
+{% endif %}
+{% endblock %}
